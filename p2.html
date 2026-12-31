@@ -182,6 +182,11 @@ var PALETTE=["#1E6FFF","#F59A23","#8B5CF6","#0FB5AE","#D63FA6","#7A6A53"];
 
 function yearColor(y){
   var ys=D.years, n=ys.length, idx=ys.indexOf(y);
+  /* 2027 起季节图配色：以最新有效年份为锚 黑→红→黄→蓝→紫→灰（与 RU5-9 月差一致） */
+  if(Number(ys[n-1])>=2027){
+    var d2027=Number(ys[n-1])-Number(y);
+    if(d2027>=0&&d2027<6) return ["#000000","#E60000","#F59A23","#1E6FFF","#8B5CF6","#CCCCCC"][d2027];
+  }
   if(idx===n-1) return "#000000";
   if(idx===n-2) return "#E60000";
   return PALETTE[idx % PALETTE.length];

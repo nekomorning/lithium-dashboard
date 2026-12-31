@@ -243,6 +243,14 @@ body{background:var(--bg); color:var(--text);
 var MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
 var PALETTE=['#5B8FF9','#61C6B5','#F6BD16','#9661BC','#78D3F8','#F08BB4','#65789B','#7cb305','#d48265','#E60000'];
 var YEAR_COLORS={"2016":"#94a3b8","2017":"#60a5fa","2018":"#34d399","2019":"#fbbf24","2020":"#f472b6","2021":"#12B5A6","2022":"#8B5CF6","2023":"#1E6FFF","2024":"#F59A23","2025":"#E60000","2026":"#1A1A1A"};
+/* 2027 起季节图配色：以最新有效年份为锚 黑→红→黄→蓝→紫→灰（与 RU5-9 月差一致） */
+function syncYearColors(ys){
+  if(!ys||!ys.length) return;
+  var latest=Math.max.apply(null, ys.map(function(y){return Number(y);}));
+  if(latest<2027) return;
+  var SEQ=["#000000","#E60000","#F59A23","#1E6FFF","#8B5CF6","#CCCCCC"];
+  ys.forEach(function(y){ var d=latest-Number(y); if(d>=0&&d<SEQ.length) YEAR_COLORS[String(y)]=SEQ[d]; });
+}
 function yearColor(y){ return YEAR_COLORS[String(y)] || "#888888"; }
 function fmt(v,dec){
   if(v===null||v===undefined||isNaN(v)) return "—";
@@ -869,6 +877,7 @@ function init(){
       if(SRC.p6.years) SRC.p6.years.forEach(function(y){ ys.add(String(y)); });
       if(SRC.p7.sheets){ ['2023','2024','2025','2026'].forEach(function(y){ ys.add(String(y)); }); }
       allYears=Array.from(ys).sort();
+      syncYearColors(allYears);
       allYears.forEach(function(y){ yearVisible[y]=(y>='2023' && y<='2026'); });
       document.getElementById("dataDate").textContent="数据截至 "+(SRC.p1.date||SRC.p2.date||SRC.p3.date||"");
       buildLibrary();

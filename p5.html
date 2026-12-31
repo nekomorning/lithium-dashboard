@@ -361,6 +361,11 @@ var MONTHS=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10�
 var PALETTE=["#1E6FFF","#F59A23","#8B5CF6","#0FB5AE","#D63FA6","#7A6A53"];
 
 function yearColor(y){
+  /* 2027 起季节图配色：以最新有效年份为锚 黑→红→黄→蓝→紫→灰 */
+  if(YEARS.length&&Number(YEARS[YEARS.length-1])>=2027){
+    var d2027=Number(YEARS[YEARS.length-1])-Number(y);
+    if(d2027>=0&&d2027<6) return ["#000000","#E60000","#F59A23","#1E6FFF","#8B5CF6","#CCCCCC"][d2027];
+  }
   if(+y===2024) return "#F6BD16";
   var n=YEARS.length, idx=YEARS.indexOf(y);
   if(idx===n-1) return "#000000";
@@ -1784,8 +1789,10 @@ window.CLHInit=function(){
   var CATEGORIES=['乘用车','货车'];
   var ENERGIES=['燃油','新能源'];
   function yearColor(y, years){
-    if(+y===2024)return '#F6BD16';
     var ys=years.slice().sort(function(a,b){return a-b;}), latest=ys[ys.length-1], prev=ys[ys.length-2];
+    if(Number(latest)>=2027){ var d2027=Number(latest)-Number(y);
+      if(d2027>=0&&d2027<6) return ['#000000','#E60000','#F59A23','#1E6FFF','#8B5CF6','#CCCCCC'][d2027]; }
+    if(+y===2024)return '#F6BD16';
     if(+y===+latest)return '#000000';
     if(+y===+prev)return '#E60000';
     var idx=ys.indexOf(+y); if(idx<0)idx=ys.indexOf(String(y));

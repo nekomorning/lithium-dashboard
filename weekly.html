@@ -211,7 +211,7 @@ window.__DATA__ = /*DATA*/null/*DATA_END*/;
 </script>
 <script>
 (function(){
-  Promise.all([fetch('weekly.json?v=0adefc196d').then(function(r){return r.json();})]).then(function(rs){
+  Promise.all([fetch('weekly.json?v=7d0eb26402').then(function(r){return r.json();})]).then(function(rs){
     window.__DATA__=rs[0]; window.D=rs[0]; loadECharts();
   }).catch(function(){
     document.body.insertAdjacentHTML("afterbegin","<div style='padding:20px;color:#c00'>数据加载失败，请检查网络或刷新后重试。</div>");
@@ -897,6 +897,11 @@ function mkChart(el){
 function yearColor(y){
   var ys = WEEKLY.years || [];
   var n = ys.length, idx = ys.indexOf(y);
+  /* 2027 起季节图配色：以最新有效年份为锚 黑→红→黄→蓝→紫→灰 */
+  if(n && Number(ys[n-1])>=2027){
+    var d2027=Number(ys[n-1])-Number(y);
+    if(d2027>=0&&d2027<6) return ["#000000","#E60000","#F59A23","#1E6FFF","#8B5CF6","#CCCCCC"][d2027];
+  }
   if(idx === n-1) return "#000000";
   if(idx === n-2) return "#E60000";
   return PALETTE[idx % PALETTE.length];

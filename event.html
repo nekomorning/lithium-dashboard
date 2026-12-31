@@ -228,6 +228,14 @@ body{background:var(--bg); color:var(--text);
 var MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
 var PALETTE=['#5B8FF9','#61C6B5','#F6BD16','#9661BC','#78D3F8','#F08BB4','#65789B','#7cb305','#d48265','#E60000'];
 var YEAR_COLORS={"2016":"#94a3b8","2017":"#60a5fa","2018":"#34d399","2019":"#fbbf24","2020":"#f472b6","2021":"#12B5A6","2022":"#8B5CF6","2023":"#1E6FFF","2024":"#F59A23","2025":"#E60000","2026":"#1A1A1A"};
+/* 2027 起季节图配色：以最新有效年份为锚 黑→红→黄→蓝→紫→灰（与 RU5-9 月差一致） */
+function syncYearColors(ys){
+  if(!ys||!ys.length) return;
+  var latest=Math.max.apply(null, ys.map(function(y){return Number(y);}));
+  if(latest<2027) return;
+  var SEQ=["#000000","#E60000","#F59A23","#1E6FFF","#8B5CF6","#CCCCCC"];
+  ys.forEach(function(y){ var d=latest-Number(y); if(d>=0&&d<SEQ.length) YEAR_COLORS[String(y)]=SEQ[d]; });
+}
 function yearColor(y){ return YEAR_COLORS[String(y)] || "#888888"; }
 function fmt(v,dec){
   if(v===null||v===undefined||isNaN(v)) return "—";
@@ -288,11 +296,11 @@ function bindColorButtons(){
 
 /* ============ 数据源 ============ */
 var SRC={
-  p1:{label:"日度价格", url:"data.json?v=f0bf8b3e99", indicators:null, xlabels:null, years:null, date:null},
-  p2:{label:"产量开工利润", url:"p2.json?v=f0bf8b3e99", indicators:null, xlabels:null, years:null, date:null},
-  p3:{label:"产业链库存", url:"p3.json?v=f0bf8b3e99", indicators:null, xlabels:null, years:null, date:null},
-  p6:{label:"全球锂资源", url:"p6.json?v=f0bf8b3e99", rows:null, years:null, demand:null},
-  p7:{label:"中国锂产业链平衡", url:"p7.json?v=f0bf8b3e99", sheets:null}
+  p1:{label:"日度价格", url:"data.json?v=0318bae897", indicators:null, xlabels:null, years:null, date:null},
+  p2:{label:"产量开工利润", url:"p2.json?v=0318bae897", indicators:null, xlabels:null, years:null, date:null},
+  p3:{label:"产业链库存", url:"p3.json?v=0318bae897", indicators:null, xlabels:null, years:null, date:null},
+  p6:{label:"全球锂资源", url:"p6.json?v=0318bae897", rows:null, years:null, demand:null},
+  p7:{label:"中国锂产业链平衡", url:"p7.json?v=0318bae897", sheets:null}
 };
 var GROUPS=[], LIBMAP={};
 var allYears=[], yearVisible={}, charts=[], layout=[], dragFrom=null, currentPickIdx=null;
@@ -980,6 +988,7 @@ function init(){
   ];
   Promise.all(jobs).then(function(){
     allYears=unionYears();
+    syncYearColors(allYears);
     allYears.forEach(function(y){ if(!(String(y) in yearVisible)) yearVisible[String(y)]=true; });
     buildLibrary();
     loadState();
