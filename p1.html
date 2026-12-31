@@ -195,7 +195,7 @@ window.__MARKLINES__ = {
 </script>
 <script>
 (function(){
-  Promise.all([fetch('data.json?v=9e0b87e6c7').then(function(r){return r.json();})]).then(function(rs){
+  Promise.all([fetch('data.json?v=235c1803a7').then(function(r){return r.json();})]).then(function(rs){
     window.__DATA__=rs[0]; window.D=rs[0]; loadECharts();
   }).catch(function(){
     document.body.insertAdjacentHTML("afterbegin","<div style='padding:20px;color:#c00'>数据加载失败，请检查网络或刷新后重试。</div>");
@@ -404,13 +404,17 @@ function makeCard(ch,ticks,grid){
     var pts=ind.series[String(y)];
     if(!pts||!pts.length) return;
     legend.push(String(y));
+    /* 单点年份（如 2027 首日数据）：孤立点+connectNulls 的 line 不渲染 symbol，改用 scatter 圆点 */
+    var nPts=pts.filter(function(p){ return p!==null&&p!==undefined&&(typeof p!=="object"||(p[1]!==null&&p[1]!==undefined)); }).length;
+    var isDot=nPts<=1;
     series.push({
-      name:String(y), type:"line", showSymbol:false, connectNulls:true,
+      name:String(y), type:isDot?"scatter":"line", showSymbol:false,
+      symbol:"circle", symbolSize:isDot?10:7, connectNulls:true,
       data:pts, lineWidth:1,
       lineStyle:{width: y===D.years[D.years.length-1]?2.2:1.4, color:yearColor(y)},
-      itemStyle:{color:yearColor(y)},
+      itemStyle:{color:yearColor(y), borderColor:"#ffffff", borderWidth:isDot?1.5:0},
       emphasis:{focus:"series"},
-      z: y===D.years[D.years.length-1]?10:5
+      z: isDot?12:(y===D.years[D.years.length-1]?10:5)
     });
   });
   /* 命中 __MARKLINES__ 的指标叠加水平警戒线（如辉石 CIF 矿价 1500/1100/800） */
@@ -495,10 +499,13 @@ function makeCard(ch,ticks,grid){
       var pts=ind.series[String(y)];
       if(!pts||!pts.length) return;
       legend.push(String(y));
-      series.push({name:String(y), type:"line", showSymbol:false, connectNulls:true, data:pts,
+      var nPts=pts.filter(function(p){ return p!==null&&p!==undefined&&(typeof p!=="object"||(p[1]!==null&&p[1]!==undefined)); }).length;
+      var isDot=nPts<=1;
+      series.push({name:String(y), type:isDot?"scatter":"line", showSymbol:false,
+        symbol:"circle", symbolSize:isDot?10:7, connectNulls:true, data:pts,
         lineStyle:{width: y===D.years[D.years.length-1]?2.6:1.6, color:yearColorEx(D,y)},
-        itemStyle:{color:yearColorEx(D,y)}, emphasis:{focus:"series"},
-        z: y===D.years[D.years.length-1]?10:5 });
+        itemStyle:{color:yearColorEx(D,y), borderColor:"#ffffff", borderWidth:isDot?1.5:0}, emphasis:{focus:"series"},
+        z: isDot?12:(y===D.years[D.years.length-1]?10:5) });
     });
     var ticks=monthTicksEx(D);
     var valTxt=fmt(st.latest,ind.dec)+" "+ind.unit;

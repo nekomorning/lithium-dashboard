@@ -147,7 +147,7 @@ tr.abn td{background:#fff7f0;}
 
 <script>
 (function(){
-  Promise.all([fetch('p3.json?v=248abb268a').then(function(r){return r.json();})]).then(function(rs){
+  Promise.all([fetch('p3.json?v=e4092c51ee').then(function(r){return r.json();})]).then(function(rs){
     window.__DATA__=rs[0]; window.D=rs[0]; loadECharts();
   }).catch(function(){
     document.body.insertAdjacentHTML("afterbegin","<div style='padding:20px;color:#c00'>数据加载失败，请检查网络或刷新后重试。</div>");
@@ -340,13 +340,18 @@ function makeCard(ch,ticks,grid){
     var pts=ind.series[String(y)];
     if(!pts||!pts.length) return;
     legend.push(String(y));
+    /* 单点年份（如 2027 首日数据）：ECharts 对孤立点+connectNulls 的 line 不渲染 symbol，
+       改用 scatter 圆点突出显示，避免新年份首日数据“看不见” */
+    var nPts=pts.filter(function(p){ return p!==null&&p!==undefined&&(typeof p!=="object"||(p[1]!==null&&p[1]!==undefined)); }).length;
+    var isDot=nPts<=1;
     series.push({
-      name:String(y), type:"line", showSymbol:false, connectNulls:true,
+      name:String(y), type:isDot?"scatter":"line", showSymbol:false,
+      symbol:"circle", symbolSize:isDot?10:7, connectNulls:true,
       data:pts, lineWidth:1,
       lineStyle:{width: y===D.years[D.years.length-1]?2.2:1.4, color:yearColor(y)},
-      itemStyle:{color:yearColor(y)},
+      itemStyle:{color:yearColor(y), borderColor:"#ffffff", borderWidth:isDot?1.5:0},
       emphasis:{focus:"series"},
-      z: y===D.years[D.years.length-1]?10:5
+      z: isDot?12:(y===D.years[D.years.length-1]?10:5)
     });
   });
   var opt={
